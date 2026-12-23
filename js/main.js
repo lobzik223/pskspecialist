@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }, observerOptions);
     
     // Observe elements for animation
-    const animateElements = document.querySelectorAll('.service-card, .project-card, .feature-item, .contact-item, .advantage-item');
+    const animateElements = document.querySelectorAll('.project-card, .feature-item, .contact-item');
     animateElements.forEach((el, index) => {
         observer.observe(el);
         // Add staggered animation delay - более плавные задержки
@@ -167,6 +167,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 setTimeout(() => {
                     entry.target.style.opacity = '1';
                     entry.target.style.transform = 'translateX(0)';
+                    setTimeout(() => {
+                        entry.target.style.opacity = '';
+                        entry.target.style.transform = '';
+                        entry.target.style.transition = '';
+                    }, 900);
                 }, index * 150);
             }
         });
@@ -616,41 +621,6 @@ document.addEventListener('DOMContentLoaded', function() {
         requestAnimationFrame(updateCounter);
     }
     
-    // Add mobile menu styles
-    const style = document.createElement('style');
-    style.textContent = `
-        @media (max-width: 768px) {
-            .header-nav {
-                position: fixed;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: white;
-                padding: 20px;
-                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                transform: translateY(-100%);
-                transition: transform 0.3s ease;
-                z-index: 999;
-            }
-            
-            .header-nav.active {
-                transform: translateY(0);
-            }
-            
-            .mobile-menu-toggle.active span:nth-child(1) {
-                transform: rotate(45deg) translate(5px, 5px);
-            }
-            
-            .mobile-menu-toggle.active span:nth-child(2) {
-                opacity: 0;
-            }
-            
-            .mobile-menu-toggle.active span:nth-child(3) {
-                transform: rotate(-45deg) translate(7px, -6px);
-            }
-        }
-    `;
-    document.head.appendChild(style);
     
     // Lazy loading for images
     const images = document.querySelectorAll('img[data-src]');
@@ -742,4 +712,39 @@ document.addEventListener('DOMContentLoaded', function() {
     document.head.appendChild(buttonStyle);
     
     console.log('PSK Specialist website initialized successfully!');
+});
+
+// License modal: open PDF in modal when clicking document cards
+document.addEventListener('DOMContentLoaded', function() {
+    const licenseModal = document.getElementById('licenseModal');
+    const licenseModalIframe = document.getElementById('licenseModalIframe');
+    const licenseModalClose = document.getElementById('licenseModalClose');
+
+    if (!licenseModal) return;
+
+    document.querySelectorAll('.document-item[data-pdf]').forEach(item => {
+        item.addEventListener('click', function() {
+            licenseModalIframe.src = this.dataset.pdf;
+            licenseModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+    function closeLicenseModal() {
+        licenseModal.style.display = 'none';
+        licenseModalIframe.src = '';
+        document.body.style.overflow = '';
+    }
+
+    if (licenseModalClose) {
+        licenseModalClose.addEventListener('click', closeLicenseModal);
+    }
+
+    licenseModal.addEventListener('click', function(e) {
+        if (e.target === licenseModal) closeLicenseModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && licenseModal.style.display === 'block') closeLicenseModal();
+    });
 });

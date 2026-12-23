@@ -2420,6 +2420,36 @@ p {
     
     .header-nav {
         display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.99);
+        padding: 20px 25px 25px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        border-bottom: 1px solid rgba(35, 85, 141, 0.1);
+        z-index: 999;
+    }
+    
+    .header-nav.active {
+        display: block;
+    }
+    
+    .header-nav .nav-list {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .header-nav .nav-link {
+        display: block;
+        padding: 12px 5px;
+        font-size: 15px;
+        border-bottom: 1px solid rgba(35, 85, 141, 0.07);
+    }
+    
+    .header-nav .nav-item:last-child .nav-link {
+        border-bottom: none;
     }
     
     .header-contacts {
@@ -2428,6 +2458,18 @@ p {
     
     .mobile-menu-toggle {
         display: flex;
+    }
+    
+    .mobile-menu-toggle.active span:nth-child(1) {
+        transform: rotate(45deg) translate(6px, 6px);
+    }
+    
+    .mobile-menu-toggle.active span:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .mobile-menu-toggle.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
     }
     
     .hero-features {
@@ -5665,3 +5707,183 @@ html {
         transform: scale(1.05) translateY(-8px);
     }
 
+
+/* ===== Mobile fixes: typography, rubber layout, trust logos ===== */
+h1, h2, h3, h4, h5, h6, p, li, span, a {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+    .section-header {
+        margin-bottom: 35px;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        line-height: 1.25;
+        padding: 0 5px;
+    }
+
+    .trust .section-title {
+        font-size: 2rem;
+    }
+
+    .section-subtitle {
+        font-size: 15px;
+        padding: 0 10px;
+    }
+
+    /* Trust logos bigger on mobile: 2 columns instead of 3 */
+    .trust-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .trust-logo-item {
+        padding: 8px;
+    }
+
+    /* Licenses section padding fix */
+    .licenses {
+        padding: 60px 0;
+    }
+
+    .licenses-description {
+        margin: 0;
+    }
+
+    /* Review card smaller padding */
+    .review-card {
+        padding: 35px 22px;
+    }
+
+    .review-text {
+        font-size: 15px;
+    }
+
+    /* Team note */
+    .team-note {
+        padding: 20px;
+    }
+
+    /* Contacts form */
+    .contact-form {
+        padding: 25px 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-title {
+        font-size: 1.65rem;
+    }
+
+    .trust .section-title {
+        font-size: 1.65rem;
+    }
+
+    .hero-title {
+        font-size: 1.7rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+}
+
+/* Trust grid layout */
+.trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.trust-logo-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: #fff;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.trust-logo-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(35, 85, 141, 0.12);
+}
+
+.trust-logo-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+/* Mobile trust grid override (must come after base grid) */
+@media (max-width: 768px) {
+    .trust-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .trust-logo-item {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .trust-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Contacts mobile fix: neat row layout instead of broken column */
+@media (max-width: 768px) {
+    .contacts {
+        padding: 60px 0;
+    }
+
+    .contacts-info {
+        gap: 20px;
+    }
+
+    .contact-item {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        gap: 15px;
+        background: #fff;
+        padding: 15px;
+        border-radius: 14px;
+        border: 1px solid rgba(35, 85, 141, 0.08);
+        box-shadow: 0 3px 12px rgba(35, 85, 141, 0.05);
+    }
+
+    .contact-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+    }
+
+    .contact-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .contact-details h4 {
+        margin-bottom: 3px;
+        font-size: 16px;
+    }
+
+    .contact-details p {
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .contacts-content {
+        gap: 30px;
+    }
+}
