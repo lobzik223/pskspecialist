@@ -86,40 +86,68 @@ document.addEventListener('DOMContentLoaded', function() {
     // Contact form handling
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
+        contactForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            // Get form data
+
             const formData = new FormData(this);
             const name = formData.get('name');
             const email = formData.get('email');
             const message = formData.get('message');
-            
+
             // Basic validation
             if (!name || !email || !message) {
                 showNotification('Пожалуйста, заполните все обязательные поля', 'error');
                 return;
             }
-            
+
             if (!isValidEmail(email)) {
                 showNotification('Пожалуйста, введите корректный email', 'error');
                 return;
             }
-            
-            // Simulate form submission
+
+            // Rate limit: max 5 submissions per browser
+            const RATE_KEY = 'contactFormSubmissions';
+            const MAX_SUBMISSIONS = 5;
+            const DAY_MS = 24 * 60 * 60 * 1000;
+            let submissions = [];
+            try {
+                submissions = JSON.parse(localStorage.getItem(RATE_KEY) || '[]');
+            } catch (err) { submissions = []; }
+            const now = Date.now();
+            submissions = submissions.filter(function(t) { return now - t < DAY_MS; });
+            if (submissions.length >= MAX_SUBMISSIONS) {
+                showNotification('Вы уже отправили несколько сообщений. Мы обязательно ответим — или позвоните нам по телефону.', 'error');
+                return;
+            }
+
             const submitButton = this.querySelector('button[type="submit"]');
             const originalText = submitButton.textContent;
-            
             submitButton.textContent = 'Отправка...';
             submitButton.disabled = true;
-            
-            // Simulate API call
-            setTimeout(() => {
-                showNotification('Сообщение успешно отправлено! Мы свяжемся с вами в ближайшее время.', 'success');
-                this.reset();
-                submitButton.textContent = originalText;
-                submitButton.disabled = false;
-            }, 2000);
+
+            try {
+                formData.append('access_key', 'ec98db08-d3ed-47fb-92f8-a51342f5d8f2');
+                formData.append('from_name', 'Сайт pskspec77.ru');
+                const response = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    submissions.push(now);
+                    localStorage.setItem(RATE_KEY, JSON.stringify(submissions));
+                    showNotification('Сообщение успешно отправлено! Мы свяжемся с вами в ближайшее время.', 'success');
+                    this.reset();
+                } else {
+                    showNotification('Не удалось отправить сообщение. Попробуйте позже или позвоните нам.', 'error');
+                }
+            } catch (err) {
+                showNotification('Ошибка соединения. Проверьте интернет и попробуйте ещё раз.', 'error');
+            }
+
+            submitButton.textContent = originalText;
+            submitButton.disabled = false;
         });
     }
     
